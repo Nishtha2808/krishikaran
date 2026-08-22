@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Barter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="history.back()">←</button>
+        <span data-i18n="barterTitle"></span>
+      </div>
+      <div class="barter-row">
+        <div class="swap-box">
+          <small data-i18n="youGive"></small>
+          <div style="font-size:42px">🌾</div>
+          <b id="give"></b>
+        </div>
+        <div style="text-align:center;font-size:28px">⇄</div>
+        <div class="swap-box">
+          <small data-i18n="youGet"></small>
+          <div style="font-size:42px">🚜</div>
+          <b>John Deere 5045 D</b>
+        </div>
+      </div>
+      <div class="detail-card" id="info"></div>
+      <button class="btn btn-green" id="send" data-i18n="sendOffer"></button>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("market");
+    applyI18n();
+    const extra = JSON.parse(localStorage.getItem("krishikaran_offers") || "[]");
+    const p = SEED.produce.concat(extra).find(x => x.id === new URLSearchParams(location.search).get("id")) || SEED.produce[0];
+    document.getElementById("give").textContent = `${t(p.crop)} · ${p.qty} ${t("quintal")}`;
+    document.getElementById("info").innerHTML = `
+      <p>${t("quality")}: A / MSP nearby</p>
+      <p>${t("location")}: ${p.village}</p>
+      <p>Offer ID: #BR${Date.now().toString().slice(-6)}</p>
+    `;
+    document.getElementById("send").onclick = async () => {
+      try {
+        await fetch("http://localhost:5000/match", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ give: p, want: "tractor" })
+        });
+      } catch {}
+      showToast(t("offerPosted"));
+      setTimeout(() => location.href = "orders.html", 900);
+    };
+  </script>
+</body>
+</html>

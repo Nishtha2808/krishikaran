@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose Language · Krishikaran</title>
+<style>
+  :root{
+    --bg:#F1F0EA; --card:#FFFFFF; --green-dark:#1F5C3F;
+    --text:#1A1A1A; --muted:#9A9A90; --border:#E3E1D8;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:var(--text); display:flex; justify-content:center; }
+  .phone{ width:390px; min-height:100vh; background:var(--bg); padding:20px 18px 40px; }
+  h1{ font-size:22px; margin:0 0 6px; font-weight:800; text-align:center; color:var(--green-dark); }
+  .sub{ font-size:14px; color:var(--muted); text-align:center; margin:0 0 22px; }
+  .lang-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:22px; }
+  .lang-option{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:15px 16px; border-radius:14px; border:1px solid var(--border);
+    background:var(--card); font-size:16px; cursor:pointer;
+  }
+  .lang-option .native{ font-weight:700; }
+  .lang-option .english{ color:var(--muted); font-size:13px; margin-left:8px; }
+  .lang-option.selected{
+    border-color:var(--green-dark); background:#EAF3EE;
+  }
+  .lang-option .check{
+    width:20px; height:20px; border-radius:50%; border:2px solid var(--border);
+    flex-shrink:0; margin-left:12px; position:relative;
+  }
+  .lang-option.selected .check{ border-color:var(--green-dark); background:var(--green-dark); }
+  .lang-option.selected .check::after{
+    content:""; position:absolute; left:50%; top:50%; width:8px; height:5px;
+    border-left:2px solid #fff; border-bottom:2px solid #fff;
+    transform:translate(-50%,-60%) rotate(-45deg);
+  }
+  .save{
+    background:var(--green-dark); color:#fff; text-align:center; font-weight:800;
+    font-size:18px; padding:18px 0; border-radius:16px; cursor:pointer;
+    opacity:0.5; pointer-events:none; transition:opacity .15s;
+  }
+  .save.active{ opacity:1; pointer-events:auto; }
+  .save:active{ opacity:0.85; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <h1>भाषा चुनें · Choose language</h1>
+  <p class="sub">जारी रखने के लिए अपनी भाषा चुनें</p>
+
+  <div class="lang-list" id="langList"></div>
+
+  <div class="save" id="continueBtn">Continue</div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const nextPage = params.get("next") || "index.html";
+
+  const listEl = document.getElementById("langList");
+  const continueBtn = document.getElementById("continueBtn");
+  let selectedCode = localStorage.getItem("krishikaran_lang") || null;
+
+  function render() {
+    listEl.innerHTML = "";
+    (window.KRISHIKARAN_LANGS || []).forEach(l => {
+      const opt = document.createElement("div");
+      opt.className = "lang-option" + (l.code === selectedCode ? " selected" : "");
+      opt.innerHTML =
+        '<span><span class="native">' + l.native + '</span>' +
+        '<span class="english">(' + l.english + ')</span></span>' +
+        '<span class="check"></span>';
+      opt.onclick = () => { selectedCode = l.code; render(); };
+      listEl.appendChild(opt);
+    });
+    continueBtn.classList.toggle("active", !!selectedCode);
+  }
+  render();
+
+  continueBtn.onclick = () => {
+    if (!selectedCode) return;
+    localStorage.setItem("krishikaran_lang", selectedCode);
+    location.href = nextPage;
+  };
+</script>
+</body>
+</html>

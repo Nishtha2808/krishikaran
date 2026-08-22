@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Welcome</title>
+  <script>
+    // Runs immediately, before the rest of the page loads or renders,
+    // so a first-time visitor is sent to the language picker before
+    // ever seeing this welcome screen.
+    (function () {
+      if (!localStorage.getItem("krishikaran_lang")) {
+        location.replace("choose-language.html?next=index.html");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-btn{
+      display:block;
+      width:100%;
+      padding:18px 0;
+      border-radius:16px;
+      font-weight:800;
+      font-size:17px;
+      text-align:center;
+      cursor:pointer;
+      border:none;
+      margin-top:14px;
+    }
+    .auth-new{
+      background:#1F5C3F;
+      color:#fff;
+    }
+    .auth-existing{
+      background:#fff;
+      color:#1F5C3F;
+      border:2px solid #1F5C3F;
+    }
+    .lang-top-bar{
+      display:flex;
+      justify-content:flex-end;
+      padding:14px 16px 0;
+    }
+    .lang-top-btn{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      background:rgba(255,255,255,0.9);
+      border:2px solid #1F5C3F;
+      color:#1F5C3F;
+      font-weight:700;
+      font-size:13px;
+      padding:6px 12px;
+      border-radius:20px;
+      cursor:pointer;
+      text-decoration:none;
+      align-self:flex-end;
+    }
+    .lang-top-btn:active{
+      opacity:0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone">
+      <div class="screen lang-bg">
+        <div class="lang-top-bar">
+          <a class="lang-top-btn" href="choose-language.html?next=index.html">
+            🌐 <span id="langBtnLabel">भाषा</span>
+          </a>
+        </div>
+        <div class="lang-card">
+          <div class="brand">Krishikaran</div>
+          <h1>कृषिकरण में आपका स्वागत है</h1>
+          <p style="color:#668e78;margin-bottom:14px">जारी रखने के लिए एक विकल्प चुनें</p>
+          <button class="auth-btn auth-new" id="newUserBtn" type="button">नया उपयोगकर्ता (New user)</button>
+          <button class="auth-btn auth-existing" id="existingUserBtn" type="button">पहले से खाता है (Existing user)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const currentLang = localStorage.getItem("krishikaran_lang");
+    if (currentLang && window.KRISHIKARAN_LANGS) {
+      const match = window.KRISHIKARAN_LANGS.find(l => l.code === currentLang);
+      if (match) document.getElementById("langBtnLabel").textContent = match.native;
+    }
+
+    document.getElementById("newUserBtn").onclick = () => location.href = "register.html";
+    document.getElementById("existingUserBtn").onclick = () => location.href = "otp.html?mode=existing";
+  </script>
+</body>
+</html>

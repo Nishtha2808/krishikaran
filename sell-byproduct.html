@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sell by-product</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  :root{
+    --bg:#F1F0EA;
+    --card:#FFFFFF;
+    --green-dark:#1F5C3F;
+    --text:#1A1A1A;
+    --muted:#9A9A90;
+    --border:#E3E1D8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+  }
+  .phone{
+    width:390px;
+    min-height:100vh;
+    background:var(--bg);
+    padding:20px 18px 40px;
+  }
+  .header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:26px;
+  }
+  .back{
+    width:44px;height:44px;
+    border-radius:50%;
+    background:var(--card);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    flex:none;
+    cursor:pointer;
+  }
+  h1{
+    font-size:22px;
+    margin:0;
+    font-weight:800;
+  }
+  label{
+    display:block;
+    font-weight:800;
+    font-size:16px;
+    margin-bottom:8px;
+  }
+  .field{
+    margin-bottom:20px;
+  }
+  select, input{
+    width:100%;
+    padding:16px 16px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--card);
+    font-size:16px;
+    color:var(--text);
+    appearance:none;
+  }
+  input::placeholder{
+    color:var(--muted);
+  }
+  select{
+    color:var(--text);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%231A1A1A' stroke-width='2' fill='none'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 16px center;
+  }
+  .field.error input,
+  .field.error select{
+    border-color:#C0392B;
+  }
+  .error-msg{
+    color:#C0392B;
+    font-size:13px;
+    margin-top:6px;
+    display:none;
+  }
+  .field.error .error-msg{
+    display:block;
+  }
+  .save{
+    margin-top:10px;
+    background:var(--green-dark);
+    color:#fff;
+    text-align:center;
+    font-weight:800;
+    font-size:18px;
+    padding:18px 0;
+    border-radius:16px;
+    cursor:pointer;
+  }
+  .save:active{
+    opacity:0.85;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <div class="back" id="backBtn">&#8592;</div>
+    <h1 data-i18n="sellByproduct">Sell by-product</h1>
+  </div>
+
+  <div class="field" id="fieldByproduct">
+    <label data-i18n="byproductName">By-product name</label>
+    <select id="byproductSelect">
+      <option value="" selected disabled data-i18n="chooseByproduct">Choose by-product</option>
+      <option value="Cow dung">Cow dung</option>
+      <option value="Stubble">Stubble</option>
+      <option value="Husk">Husk</option>
+      <option value="Straw">Straw</option>
+      <option value="Bagasse">Bagasse</option>
+      <option value="Other">Other</option>
+    </select>
+    <div class="error-msg">Please choose a by-product</div>
+  </div>
+
+  <div class="field" id="fieldQty">
+    <label data-i18n="quantityAvailable">Quantity available</label>
+    <input type="text" id="qtyInput" placeholder="e.g. 50 quintal">
+    <div class="error-msg">Please enter quantity</div>
+  </div>
+
+  <div class="field" id="fieldPrice">
+    <label data-i18n="pricePerKg">Price per kg</label>
+    <input type="text" id="priceInput" placeholder="e.g. 5" inputmode="numeric">
+    <div class="error-msg">Please enter a valid price</div>
+  </div>
+
+  <div class="field" id="fieldDate">
+    <label data-i18n="harvestDate">Harvest date</label>
+    <input type="date" id="dateInput">
+  </div>
+
+  <div class="field" id="fieldPhone">
+    <label data-i18n="phone">Phone number</label>
+    <input type="tel" id="phoneInput" placeholder="98xxxxxxxx">
+    <div class="error-msg">Please enter a valid 10-digit phone number</div>
+  </div>
+
+  <div class="save" id="saveBtn" data-i18n="save">Save</div>
+
+  <div id="navslot"></div>
+</div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById("navslot").innerHTML = navHtml("sell-byproduct");
+  applyI18n();
+
+  document.getElementById("backBtn").onclick = () => {
+    location.href = "byproducts.html";
+  };
+
+  function clearErrors() {
+    document.querySelectorAll(".field").forEach(f => f.classList.remove("error"));
+  }
+
+  document.getElementById("saveBtn").onclick = () => {
+    clearErrors();
+
+    const byproduct = document.getElementById("byproductSelect").value;
+    const qty = document.getElementById("qtyInput").value.trim();
+    const price = document.getElementById("priceInput").value.trim();
+    const date = document.getElementById("dateInput").value;
+    const phone = document.getElementById("phoneInput").value.trim();
+
+    let hasError = false;
+
+    if (!byproduct) {
+      document.getElementById("fieldByproduct").classList.add("error");
+      hasError = true;
+    }
+    if (!qty) {
+      document.getElementById("fieldQty").classList.add("error");
+      hasError = true;
+    }
+    if (!price || isNaN(Number(price)) || Number(price) <= 0) {
+      document.getElementById("fieldPrice").classList.add("error");
+      hasError = true;
+    }
+    if (!phone || !/^\d{10}$/.test(phone)) {
+      document.getElementById("fieldPhone").classList.add("error");
+      hasError = true;
+    }
+
+    if (hasError) return;
+
+    const listing = {
+      product: byproduct,
+      qty: qty,
+      unit: "",
+      price: Number(price),
+      place: "",
+      quality: "",
+      phone: phone,
+      harvestDate: date
+    };
+
+    window.saveByproductListing(listing);
+
+    alert(window.t ? window.t("offerPosted") : "Saved!");
+    location.href = "byproducts.html";
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Rent out</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="location.href='home.html'">←</button>
+        <span data-i18n="rentOut"></span>
+      </div>
+      <form class="form" id="f">
+        <label data-i18n="chooseMachine"></label>
+        <select id="cat">
+          <option value="tractor">Tractor</option>
+          <option value="harvester">Harvester</option>
+          <option value="rotavator">Rotavator</option>
+          <option value="trolley">Trolley</option>
+          <option value="thresher">Thresher</option>
+          <option value="pump">Pump</option>
+        </select>
+        <label data-i18n="brand"></label>
+        <input id="brand" required placeholder="Sonalika">
+        <label data-i18n="model"></label>
+        <input id="model" required placeholder="DI 750">
+        <label data-i18n="rent"></label>
+        <input id="rent" type="number" min="100" value="1200" required>
+        <label data-i18n="phone"></label>
+        <input id="phone" required placeholder="98xxxxxxxx">
+        <button class="btn btn-green" style="margin-top:16px" data-i18n="save"></button>
+      </form>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("rent");
+    applyI18n();
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      const list = JSON.parse(localStorage.getItem("krishikaran_my_machines") || "[]");
+      const brand = document.getElementById("brand").value;
+      const model = document.getElementById("model").value;
+      list.unshift({
+        id: "mx" + Date.now(),
+        cat: document.getElementById("cat").value,
+        name: brand + " " + model,
+        brand, model, hp: "—",
+        rent: Number(document.getElementById("rent").value),
+        km: 0.2, owner: "आप", phone: document.getElementById("phone").value,
+        place: "Meerut", dates: "Now", emoji: "🚜"
+      });
+      localStorage.setItem("krishikaran_my_machines", JSON.stringify(list));
+      showToast(t("listed"));
+      setTimeout(() => location.href = "listings.html", 700);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · By-products</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .btn-row{
+      display:flex;
+      gap:8px;
+      margin-top:8px;
+    }
+    .btn-row .btn{
+      flex:1;
+      text-align:center;
+    }
+    .btn-outline{
+      background:#fff;
+      border:2px solid #1F5C3F;
+      color:#1F5C3F;
+      font-weight:800;
+      border-radius:14px;
+      padding:12px 0;
+      cursor:pointer;
+    }
+    .modal-overlay{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+    }
+    .modal-overlay.open{
+      display:flex;
+    }
+    .modal-box{
+      background:#fff;
+      width:88%;
+      max-width:340px;
+      border-radius:18px;
+      padding:20px;
+      max-height:85vh;
+      overflow-y:auto;
+    }
+    .modal-box h3{
+      margin:0 0 14px;
+      font-size:18px;
+    }
+    .modal-field{
+      margin-bottom:14px;
+    }
+    .modal-field label{
+      display:block;
+      font-weight:700;
+      font-size:14px;
+      margin-bottom:6px;
+    }
+    .modal-field input{
+      width:100%;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid #E3E1D8;
+      font-size:15px;
+      box-sizing:border-box;
+    }
+    .modal-actions{
+      display:flex;
+      gap:8px;
+      margin-top:16px;
+    }
+    .modal-actions button{
+      flex:1;
+      padding:12px 0;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      border:none;
+    }
+    .modal-cancel{
+      background:#F1F0EA;
+      color:#1A1A1A;
+    }
+    .modal-submit{
+      background:#1F5C3F;
+      color:#fff;
+    }
+    .field-error{
+      color:#C0392B;
+      font-size:12px;
+      margin-top:4px;
+      display:none;
+    }
+    .modal-field.error input{
+      border-color:#C0392B;
+    }
+    .modal-field.error .field-error{
+      display:block;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="location.href='home.html'">←</button>
+        <span data-i18n="byproductsTitle"></span>
+      </div>
+      <div id="list"></div>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+
+  <div class="modal-overlay" id="exchangeModal">
+    <div class="modal-box">
+      <h3>Exchange offer</h3>
+      <div class="modal-field" id="exProductField">
+        <label>Your by-product name</label>
+        <input type="text" id="exProduct" placeholder="e.g. Straw">
+        <div class="field-error">Please enter a by-product name</div>
+      </div>
+      <div class="modal-field" id="exQtyField">
+        <label>Quantity</label>
+        <input type="text" id="exQty" placeholder="e.g. 100 kg">
+        <div class="field-error">Please enter quantity</div>
+      </div>
+      <div class="modal-field" id="exAgeField">
+        <label>How old is it</label>
+        <input type="text" id="exAge" placeholder="e.g. 2 weeks">
+        <div class="field-error">Please enter age</div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="exCancel">Cancel</button>
+        <button class="modal-submit" id="exSubmit">Send offer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("rent");
+    applyI18n();
+
+    document.getElementById("list").innerHTML = SEED.byproducts.map(b => `
+      <div class="offer-card">
+        <div class="thumb" style="width:100%;height:90px;margin-bottom:8px">${b.emoji}</div>
+        <b>${b.qty} ${b.unit} · ${b.product}</b>
+        <div class="price">₹ ${b.price.toLocaleString("en-IN")} / ${b.unit}</div>
+        <div class="meta">${b.place} · ${b.quality}</div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="bookByproduct('${b.id}')">${t("byproductBook")}</button>
+          <button class="btn-outline" onclick="openExchange('${b.id}')">Exchange</button>
+        </div>
+      </div>`).join("");
+
+    window.bookByproduct = (id) => {
+      const b = SEED.byproducts.find(x => x.id === id);
+      saveBooking({ id: "B" + Date.now().toString().slice(-8), name: b.qty + " " + b.unit + " " + b.product, date: new Date().toLocaleDateString("hi-IN"), time: "—", place: b.place, phone: "9876500000", owner: "Seller" });
+      location.href = "booking.html?id=" + getBookings()[0].id;
+    };
+
+    let currentExchangeTarget = null;
+
+    window.openExchange = (id) => {
+      currentExchangeTarget = SEED.byproducts.find(x => x.id === id);
+      document.getElementById("exProduct").value = "";
+      document.getElementById("exQty").value = "";
+      document.getElementById("exAge").value = "";
+      ["exProductField", "exQtyField", "exAgeField"].forEach(f => document.getElementById(f).classList.remove("error"));
+      document.getElementById("exchangeModal").classList.add("open");
+    };
+
+    document.getElementById("exCancel").onclick = () => {
+      document.getElementById("exchangeModal").classList.remove("open");
+    };
+
+    document.getElementById("exSubmit").onclick = () => {
+      const product = document.getElementById("exProduct").value.trim();
+      const qty = document.getElementById("exQty").value.trim();
+      const age = document.getElementById("exAge").value.trim();
+
+      let hasError = false;
+      ["exProductField", "exQtyField", "exAgeField"].forEach(f => document.getElementById(f).classList.remove("error"));
+
+      if (!product) {
+        document.getElementById("exProductField").classList.add("error");
+        hasError = true;
+      }
+      if (!qty) {
+        document.getElementById("exQtyField").classList.add("error");
+        hasError = true;
+      }
+      if (!age) {
+        document.getElementById("exAgeField").classList.add("error");
+        hasError = true;
+      }
+      if (hasError) return;
+
+      const exchangeBooking = {
+        id: "E" + Date.now().toString().slice(-8),
+        name: qty + " " + product + " ↔ " + currentExchangeTarget.qty + " " + currentExchangeTarget.unit + " " + currentExchangeTarget.product,
+        date: new Date().toLocaleDateString("hi-IN"),
+        time: "—",
+        place: currentExchangeTarget.place,
+        phone: "9876500000",
+        owner: "Seller",
+        type: "exchange",
+        offeredProduct: product,
+        offeredQty: qty,
+        offeredAge: age
+      };
+
+      saveBooking(exchangeBooking);
+
+      if (typeof window.sendExchangeSms === "function") {
+        window.sendExchangeSms(currentExchangeTarget, exchangeBooking);
+      } else {
+        console.info("SMS demo: would notify seller", currentExchangeTarget.owner || "Seller", exchangeBooking);
+      }
+
+      document.getElementById("exchangeModal").classList.remove("open");
+      showToast(t("bookingSuccess"));
+      location.href = "booking.html?id=" + exchangeBooking.id;
+    };
+  </script>
+</body>
+</html>

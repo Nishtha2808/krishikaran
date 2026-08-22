@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify OTP · Krishikaran</title>
+<style>
+  :root{
+    --bg:#F1F0EA; --card:#FFFFFF; --green-dark:#1F5C3F;
+    --text:#1A1A1A; --muted:#9A9A90; --border:#E3E1D8;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:var(--text); display:flex; justify-content:center; }
+  .phone{ width:390px; min-height:100vh; background:var(--bg); padding:20px 18px 40px; }
+  h1{ font-size:22px; margin:0 0 10px; font-weight:800; }
+  p.sub{ color:var(--muted); margin-bottom:24px; }
+  label{ display:block; font-weight:800; font-size:15px; margin-bottom:8px; }
+  .field{ margin-bottom:18px; }
+  input{
+    width:100%; padding:15px 16px; border-radius:14px; border:1px solid var(--border);
+    background:var(--card); font-size:16px; color:var(--text);
+  }
+  input::placeholder{ color:var(--muted); }
+  .field.error input{ border-color:#C0392B; }
+  .error-msg{ color:#C0392B; font-size:13px; margin-top:6px; display:none; }
+  .field.error .error-msg{ display:block; }
+  .save{ margin-top:10px; background:var(--green-dark); color:#fff; text-align:center; font-weight:800; font-size:18px; padding:18px 0; border-radius:16px; cursor:pointer; }
+  .save:active{ opacity:0.85; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <h1>OTP सत्यापन</h1>
+  <p class="sub" id="subText">Enter the OTP sent to your phone</p>
+
+  <div class="field" id="fPhone" style="display:none">
+    <label>Phone number</label>
+    <input type="tel" id="phone" placeholder="98xxxxxxxx">
+    <div class="error-msg">Please enter your registered 10-digit phone number</div>
+  </div>
+
+  <div class="field" id="fOtp">
+    <label>OTP</label>
+    <input type="text" id="otp" placeholder="Enter 4-digit OTP" inputmode="numeric" maxlength="4">
+    <div class="error-msg" id="otpError">Incorrect OTP. Try 1234 for this demo.</div>
+  </div>
+
+  <div class="save" id="verifyBtn">Verify</div>
+</div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const mode = params.get("mode") || "new";
+
+  if (mode === "existing") {
+    document.getElementById("fPhone").style.display = "block";
+    document.getElementById("subText").textContent = "Enter your registered phone number and OTP";
+  }
+
+  function clearErrors() {
+    document.querySelectorAll(".field").forEach(f => f.classList.remove("error"));
+  }
+
+  document.getElementById("verifyBtn").onclick = () => {
+    clearErrors();
+    const otp = document.getElementById("otp").value.trim();
+
+    if (otp !== "1234") {
+      document.getElementById("fOtp").classList.add("error");
+      return;
+    }
+
+    if (mode === "existing") {
+      const phone = document.getElementById("phone").value.trim();
+      if (!/^\d{10}$/.test(phone)) {
+        document.getElementById("fPhone").classList.add("error");
+        return;
+      }
+      const user = typeof getUserByPhone === "function" ? getUserByPhone(phone) : null;
+      if (!user) {
+        alert("No account found with this number. Please register as a new user.");
+        return;
+      }
+      completeLogin(user);
+      location.href = "home.html";
+    } else {
+      const pending = JSON.parse(sessionStorage.getItem("krishikaran_pending_registration") || "null");
+      if (!pending) {
+        alert("Registration details not found. Please register again.");
+        location.href = "register.html";
+        return;
+      }
+      const user = Object.assign({ id: "U" + Date.now() }, pending);
+      saveUser(user);
+      completeLogin(user);
+      sessionStorage.removeItem("krishikaran_pending_registration");
+      location.href = "home.html";
+    }
+  };
+</script>
+</body>
+</html>

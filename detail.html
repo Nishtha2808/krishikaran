@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Detail</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="history.back()">←</button>
+        <span id="title"></span>
+      </div>
+      <div id="box"></div>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("rent");
+    const id = new URLSearchParams(location.search).get("id");
+    const extra = JSON.parse(localStorage.getItem("krishikaran_my_machines") || "[]");
+    const m = SEED.machines.concat(extra).find(x => x.id === id) || SEED.machines[1];
+    document.getElementById("title").textContent = m.name;
+    document.getElementById("box").innerHTML = `
+      <div class="hero">${m.emoji || "🚜"}</div>
+      <div class="detail-card">
+        <div class="spec">
+          <div><b>${t("brand")}</b>${m.brand}</div>
+          <div><b>${t("model")}</b>${m.model}</div>
+          <div><b>${t("hp")}</b>${m.hp}</div>
+          <div><b>${t("available")}</b>${m.dates}</div>
+          <div><b>${t("rent")}</b>₹ ${m.rent.toLocaleString("en-IN")} ${t("perDay")}</div>
+          <div><b>${t("owner")}</b>${m.owner}, ${m.place}</div>
+        </div>
+      </div>
+      <button class="btn btn-green" id="book">${t("bookNow")}</button>
+    `;
+    applyI18n();
+    document.getElementById("book").onclick = () => {
+      const booking = {
+        id: "B" + Date.now().toString().slice(-8),
+        machineId: m.id,
+        name: m.name,
+        date: new Date().toLocaleDateString("hi-IN"),
+        time: "08:00 AM",
+        place: m.place,
+        phone: m.phone,
+        owner: m.owner
+      };
+      saveBooking(booking);
+      location.href = "booking.html?id=" + booking.id;
+    };
+  </script>
+</body>
+</html>

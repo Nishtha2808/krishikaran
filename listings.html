@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Listings</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="history.back()">←</button>
+        <span data-i18n="listings"></span>
+      </div>
+      <div class="search">
+        <span>🔍</span>
+        <input id="q" data-i18n-placeholder="searchPlaceholder">
+        <button class="icon-btn" id="mic" type="button">🎤</button>
+      </div>
+
+      <div class="filter-bar" id="filterToggle">
+        <span>⚙️ <span data-i18n="filters"></span></span>
+        <span id="filterChevron">▾</span>
+      </div>
+
+      <div class="filter-panel" id="filterPanel" hidden>
+        <div class="filter-row">
+          <div class="filter-label">
+            <span data-i18n="distance"></span>
+            <span id="distOut"></span>
+          </div>
+          <div class="dual-wrap">
+            <div class="track"></div><div class="track-fill" id="distFill"></div>
+            <input type="range" id="distMin" min="0" max="20" step="0.5" value="0">
+            <input type="range" id="distMax" min="0" max="20" step="0.5" value="20">
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-label">
+            <span data-i18n="priceRange"></span>
+            <span id="priceOut"></span>
+          </div>
+          <div class="dual-wrap">
+            <div class="track"></div><div class="track-fill" id="priceFill"></div>
+            <input type="range" id="priceMin" min="0" max="3000" step="50" value="0">
+            <input type="range" id="priceMax" min="0" max="3000" step="50" value="3000">
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-label">
+            <span data-i18n="rating"></span>
+            <span id="ratOut"></span>
+          </div>
+          <div class="dual-wrap">
+            <div class="track"></div><div class="track-fill" id="ratFill"></div>
+            <input type="range" id="ratMin" min="1" max="5" step="0.1" value="1">
+            <input type="range" id="ratMax" min="1" max="5" step="0.1" value="5">
+          </div>
+        </div>
+
+        <button class="filter-reset" id="filterReset" type="button" data-i18n="resetFilters"></button>
+      </div>
+
+      <div id="list"></div>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("rent");
+    applyI18n();
+    const params = new URLSearchParams(location.search);
+    const cat = params.get("cat") || "";
+    const q0 = params.get("q") || "";
+    document.getElementById("q").value = q0;
+    document.getElementById("mic").onclick = () => startVoice(document.getElementById("q"));
+
+    let filters = { distMin: 0, distMax: 20, priceMin: 0, priceMax: 3000, ratMin: 1, ratMax: 5 };
+
+    function setupDual(minEl, maxEl, fillEl, outEl, fmt, onChange) {
+      function update() {
+        let a = parseFloat(minEl.value), b = parseFloat(maxEl.value);
+        if (a > b) { const tmp = a; a = b; b = tmp; }
+        const lo = parseFloat(minEl.min), hi = parseFloat(minEl.max);
+        fillEl.style.left = ((a - lo) / (hi - lo) * 100) + "%";
+        fillEl.style.width = (((b - a) / (hi - lo)) * 100) + "%";
+        outEl.textContent = fmt(a, b);
+        onChange(a, b);
+      }
+      minEl.oninput = () => { if (+minEl.value > +maxEl.value) minEl.value = maxEl.value; update(); };
+      maxEl.oninput = () => { if (+maxEl.value < +minEl.value) maxEl.value = minEl.value; update(); };
+      update();
+    }
+
+    setupDual(
+      document.getElementById("distMin"), document.getElementById("distMax"),
+      document.getElementById("distFill"), document.getElementById("distOut"),
+      (a, b) => `${a} - ${b} km`,
+      (a, b) => { filters.distMin = a; filters.distMax = b; render(); }
+    );
+    setupDual(
+      document.getElementById("priceMin"), document.getElementById("priceMax"),
+      document.getElementById("priceFill"), document.getElementById("priceOut"),
+      (a, b) => `₹${Math.round(a)} - ₹${Math.round(b)}`,
+      (a, b) => { filters.priceMin = a; filters.priceMax = b; render(); }
+    );
+    setupDual(
+      document.getElementById("ratMin"), document.getElementById("ratMax"),
+      document.getElementById("ratFill"), document.getElementById("ratOut"),
+      (a, b) => `${a.toFixed(1)} - ${b.toFixed(1)}`,
+      (a, b) => { filters.ratMin = a; filters.ratMax = b; render(); }
+    );
+
+    document.getElementById("filterToggle").onclick = () => {
+      const panel = document.getElementById("filterPanel");
+      const chevron = document.getElementById("filterChevron");
+      const open = !panel.hidden;
+      panel.hidden = open;
+      chevron.textContent = open ? "▾" : "▴";
+    };
+
+    document.getElementById("filterReset").onclick = () => {
+      const distMin = document.getElementById("distMin"), distMax = document.getElementById("distMax");
+      const priceMin = document.getElementById("priceMin"), priceMax = document.getElementById("priceMax");
+      const ratMin = document.getElementById("ratMin"), ratMax = document.getElementById("ratMax");
+      distMin.value = 0; distMax.value = 20;
+      priceMin.value = 0; priceMax.value = 3000;
+      ratMin.value = 1; ratMax.value = 5;
+      [[distMin, distMax], [priceMin, priceMax], [ratMin, ratMax]].forEach(([a, b]) => {
+        a.dispatchEvent(new Event("input"));
+        b.dispatchEvent(new Event("input"));
+      });
+    };
+
+    function render() {
+      const q = document.getElementById("q").value.toLowerCase();
+      const extra = JSON.parse(localStorage.getItem("krishikaran_my_machines") || "[]");
+      let rows = SEED.machines.concat(extra);
+      if (cat) rows = rows.filter(m => m.cat === cat);
+      if (q) rows = rows.filter(m => (m.name + m.brand + m.model + m.owner).toLowerCase().includes(q));
+      rows = rows.filter(m =>
+        m.km >= filters.distMin && m.km <= filters.distMax &&
+        m.rent >= filters.priceMin && m.rent <= filters.priceMax &&
+        (m.rating == null || (m.rating >= filters.ratMin && m.rating <= filters.ratMax))
+      );
+      document.getElementById("list").innerHTML = rows.map(m => `
+        <a class="list-card" href="detail.html?id=${m.id}">
+          <div class="thumb">${m.emoji || "🚜"}</div>
+          <div>
+            <b>${m.name}</b>
+            <div class="price">₹ ${m.rent.toLocaleString("en-IN")} ${t("perDay")}</div>
+            <div class="meta">${m.km} ${t("kmAway")} · ${m.owner}</div>
+          </div>
+          <button class="call" type="button" onclick="event.preventDefault();location.href='tel:${m.phone}'">📞</button>
+        </a>`).join("") || `<p class="meta">${t("emptyOrders")}</p>`;
+    }
+    document.getElementById("q").oninput = render;
+    render();
+  </script>
+</body>
+</html>

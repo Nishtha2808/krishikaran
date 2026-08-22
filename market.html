@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Market</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="location.href='home.html'">←</button>
+        <span data-i18n="sellTitle"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="offers"></div>
+      <button class="btn btn-orange" onclick="location.href='post-offer.html'" data-i18n="postOffer"></button>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("market");
+    applyI18n();
+    const crops = ["wheat","paddy","maize","cotton","mustard"];
+    let filter = "all";
+    document.getElementById("chips").innerHTML =
+      `<button class="chip on" data-c="all">All</button>` +
+      crops.map(c => `<button class="chip" data-c="${c}">${t(c)}</button>`).join("");
+    document.getElementById("chips").onclick = (e) => {
+      const b = e.target.closest(".chip");
+      if (!b) return;
+      filter = b.dataset.c;
+      $all(".chip").forEach(x => x.classList.toggle("on", x === b));
+      render();
+    };
+    function render() {
+      const extra = JSON.parse(localStorage.getItem("krishikaran_offers") || "[]");
+      let rows = SEED.produce.concat(extra);
+      if (filter !== "all") rows = rows.filter(p => p.crop === filter);
+      document.getElementById("offers").innerHTML = rows.map(p => `
+        <div class="offer-card">
+          <b>${p.emoji || "🌾"} ${t(p.crop)} · ${p.qty} ${t("quintal")}</b>
+          <div class="price">₹ ${p.price.toLocaleString("en-IN")} / ${t("quintal")}</div>
+          <div class="meta">${p.village} · ${p.owner}</div>
+          <div class="offer-actions">
+            <button class="btn btn-green" onclick="buy('${p.id}')">${t("buyMoney")}</button>
+            <button class="btn btn-outline" onclick="location.href='barter.html?id=${p.id}'">${t("exchange")}</button>
+          </div>
+        </div>`).join("");
+    }
+    window.buy = (id) => {
+      showToast(t("bookingSuccess"));
+      saveBooking({ id: "P" + Date.now().toString().slice(-8), name: "Produce " + id, date: new Date().toLocaleDateString("hi-IN"), time: "—", place: t("location"), phone: "9876543210", owner: "Seller" });
+    };
+    render();
+  </script>
+</body>
+</html>

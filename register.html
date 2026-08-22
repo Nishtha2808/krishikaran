@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register · Krishikaran</title>
+<style>
+  :root{
+    --bg:#F1F0EA; --card:#FFFFFF; --green-dark:#1F5C3F;
+    --text:#1A1A1A; --muted:#9A9A90; --border:#E3E1D8;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:var(--text); display:flex; justify-content:center; }
+  .phone{ width:390px; min-height:100vh; background:var(--bg); padding:20px 18px 40px; }
+  h1{ font-size:22px; margin:0 0 20px; font-weight:800; }
+  label{ display:block; font-weight:800; font-size:15px; margin-bottom:8px; }
+  .field{ margin-bottom:18px; }
+  select, input{
+    width:100%; padding:15px 16px; border-radius:14px; border:1px solid var(--border);
+    background:var(--card); font-size:16px; color:var(--text); appearance:none;
+  }
+  input::placeholder{ color:var(--muted); }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%231A1A1A' stroke-width='2' fill='none'/></svg>");
+    background-repeat:no-repeat; background-position:right 16px center;
+  }
+  .field.error input, .field.error select{ border-color:#C0392B; }
+  .error-msg{ color:#C0392B; font-size:13px; margin-top:6px; display:none; }
+  .field.error .error-msg{ display:block; }
+  .save{ margin-top:10px; background:var(--green-dark); color:#fff; text-align:center; font-weight:800; font-size:18px; padding:18px 0; border-radius:16px; cursor:pointer; }
+  .save:active{ opacity:0.85; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <h1>Register — नया खाता</h1>
+
+  <div class="field" id="fName">
+    <label>Your name</label>
+    <input type="text" id="name" placeholder="e.g. Ram Singh">
+    <div class="error-msg">Please enter your name</div>
+  </div>
+
+  <div class="field" id="fPhone">
+    <label>Phone number</label>
+    <input type="tel" id="phone" placeholder="98xxxxxxxx">
+    <div class="error-msg">Please enter a valid 10-digit phone number</div>
+  </div>
+
+  <div class="field" id="fAddress">
+    <label>Address</label>
+    <input type="text" id="address" placeholder="House no., street, village">
+    <div class="error-msg">Please enter your address</div>
+  </div>
+
+  <div class="field" id="fLocation">
+    <label>Location</label>
+    <input type="text" id="location" placeholder="e.g. Meerut, Uttar Pradesh">
+    <div class="error-msg">Please enter your location</div>
+  </div>
+
+  <div class="field" id="fAadhaar">
+    <label>Aadhaar number</label>
+    <input type="text" id="aadhaar" placeholder="12-digit Aadhaar number" inputmode="numeric" maxlength="12">
+    <div class="error-msg">Please enter a valid 12-digit Aadhaar number</div>
+  </div>
+
+  <div class="save" id="registerBtn">Continue</div>
+</div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // Language is chosen on choose-language.html and saved to localStorage
+  // before the user ever reaches this page. If it's somehow missing,
+  // send them there first.
+  if (!localStorage.getItem("krishikaran_lang")) {
+    location.href = "choose-language.html?next=register.html";
+  }
+
+  function clearErrors() {
+    document.querySelectorAll(".field").forEach(f => f.classList.remove("error"));
+  }
+
+  document.getElementById("registerBtn").onclick = () => {
+    clearErrors();
+
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const location_ = document.getElementById("location").value.trim();
+    const aadhaar = document.getElementById("aadhaar").value.trim();
+    const lang = localStorage.getItem("krishikaran_lang") || "hi";
+
+    let hasError = false;
+    if (!name) { document.getElementById("fName").classList.add("error"); hasError = true; }
+    if (!/^\d{10}$/.test(phone)) { document.getElementById("fPhone").classList.add("error"); hasError = true; }
+    if (!address) { document.getElementById("fAddress").classList.add("error"); hasError = true; }
+    if (!location_) { document.getElementById("fLocation").classList.add("error"); hasError = true; }
+    if (!/^\d{12}$/.test(aadhaar)) { document.getElementById("fAadhaar").classList.add("error"); hasError = true; }
+    if (hasError) return;
+
+    if (typeof getUserByPhone === "function" && getUserByPhone(phone)) {
+      alert("This phone number is already registered. Please use Existing user login instead.");
+      return;
+    }
+
+    sessionStorage.setItem("krishikaran_pending_registration", JSON.stringify({
+      name, phone, address, location: location_, aadhaar, lang
+    }));
+
+    location.href = "otp.html?mode=new";
+  };
+</script>
+</body>
+</html>

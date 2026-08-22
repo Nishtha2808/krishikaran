@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishikaran · Post offer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage"><div class="phone"><div class="screen">
+    <div class="scroll">
+      <div class="page-title">
+        <button class="back" onclick="history.back()">←</button>
+        <span data-i18n="postOffer"></span>
+      </div>
+      <form class="form" id="f">
+        <label data-i18n="crop"></label>
+        <select id="crop">
+          <option value="wheat">Wheat / गेहूं</option>
+          <option value="paddy">Paddy / धान</option>
+          <option value="maize">Maize / मक्का</option>
+          <option value="cotton">Cotton / कपास</option>
+          <option value="mustard">Mustard / सरसों</option>
+        </select>
+        <label data-i18n="qty"></label>
+        <input id="qty" type="number" min="1" value="10" required>
+        <label data-i18n="price"></label>
+        <input id="price" type="number" min="1" value="2000" required>
+        <label data-i18n="mode"></label>
+        <select id="mode">
+          <option value="money">Money</option>
+          <option value="barter">Barter</option>
+          <option value="both">Money + Barter</option>
+        </select>
+        <label data-i18n="village"></label>
+        <input id="village" value="Meerut" required>
+        <button class="btn btn-green" style="margin-top:16px" data-i18n="save"></button>
+      </form>
+    </div>
+    <div id="navslot"></div>
+  </div></div></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("navslot").innerHTML = navHtml("market");
+    applyI18n();
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      const list = JSON.parse(localStorage.getItem("krishikaran_offers") || "[]");
+      list.unshift({
+        id: "px" + Date.now(),
+        crop: document.getElementById("crop").value,
+        qty: Number(document.getElementById("qty").value),
+        price: Number(document.getElementById("price").value),
+        village: document.getElementById("village").value,
+        owner: JSON.parse(localStorage.getItem("krishikaran_profile") || "{}").name || "आप",
+        mode: document.getElementById("mode").value,
+        emoji: "🧺"
+      });
+      localStorage.setItem("krishikaran_offers", JSON.stringify(list));
+      showToast(t("offerPosted"));
+      setTimeout(() => location.href = "market.html", 700);
+    };
+  </script>
+</body>
+</html>
