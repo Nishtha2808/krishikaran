@@ -38,7 +38,14 @@ function getUserByPhone(phone) {
 }
 function completeLogin(user) {
   localStorage.setItem("krishikaran_user", JSON.stringify(user));
-  localStorage.setItem("krishikaran_lang", user.lang || "hi");
+  // Fixed: don't clobber a language the person just picked on
+  // choose-language.html this session. requireLanguage() guarantees
+  // krishikaran_lang is already set by the time login completes, so
+  // only fall back to the account's saved lang if it's somehow missing
+  // (e.g. storage was cleared).
+  if (!localStorage.getItem("krishikaran_lang")) {
+    localStorage.setItem("krishikaran_lang", user.lang || "hi");
+  }
   localStorage.setItem("krishikaran_logged_in", "1");
 }
 function getCurrentUser() {
